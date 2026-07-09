@@ -1,0 +1,903 @@
+{
+  "info": {
+    "name": "SalesAcross API",
+    "description": "API collection for SalesAcross, organized by build phase. Import the accompanying environment (SalesAcross - Local) alongside this collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Phase 1 - Authentication",
+      "item": [
+        {
+          "name": "Register (public - self-service)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) { pm.environment.set('accessToken', body.accessToken); }",
+                  "if (body.user) { pm.environment.set('userId', body.user.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/register", "host": ["{{baseUrl}}"], "path": ["auth", "register"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{registeredName}}\",\n  \"email\": \"{{registeredEmail}}\",\n  \"password\": \"{{registeredPassword}}\"\n}"
+            },
+            "description": "Public endpoint - anyone can self-register. No role field is accepted from the client: the very first account ever created becomes admin, everyone after that gets sales_executive. Auto-logs in on success (returns accessToken + sets the refresh cookie), same shape as Login."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) { pm.environment.set('accessToken', body.accessToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/auth/login", "host": ["{{baseUrl}}"], "path": ["auth", "login"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{registeredEmail}}\",\n  \"password\": \"{{registeredPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) { pm.environment.set('accessToken', body.accessToken); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/auth/refresh", "host": ["{{baseUrl}}"], "path": ["auth", "refresh"] }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/auth/me", "host": ["{{baseUrl}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/auth/logout", "host": ["{{baseUrl}}"], "path": ["auth", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 2 - Dashboard",
+      "item": [
+        {
+          "name": "KPIs (this month)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/dashboard/kpis?from={{rangeFrom}}&to={{rangeTo}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["dashboard", "kpis"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 - Customers",
+      "item": [
+        {
+          "name": "List Customers",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/customers?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "region", "value": "", "disabled": true },
+                { "key": "segment", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/customers", "host": ["{{baseUrl}}"], "path": ["customers"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jordan Lee\",\n  \"email\": \"jordan.lee@example.com\",\n  \"phone\": \"555-0100\",\n  \"region\": \"North\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Customer (profile + lifetime value)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/customers/{{customerId}}", "host": ["{{baseUrl}}"], "path": ["customers", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Update Customer (Admin/Manager only)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/customers/{{customerId}}", "host": ["{{baseUrl}}"], "path": ["customers", "{{customerId}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"phone\": \"555-0199\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Customer (Admin/Manager only)",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/customers/{{customerId}}", "host": ["{{baseUrl}}"], "path": ["customers", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Purchase History",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/customers/{{customerId}}/orders?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["customers", "{{customerId}}", "orders"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 - Products",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/categories", "host": ["{{baseUrl}}"], "path": ["categories"] }
+          }
+        },
+        {
+          "name": "Create Category (Admin/Manager only)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/categories", "host": ["{{baseUrl}}"], "path": ["categories"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Outdoor\"\n}" }
+          }
+        },
+        {
+          "name": "List Brands",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/brands", "host": ["{{baseUrl}}"], "path": ["brands"] }
+          }
+        },
+        {
+          "name": "Create Brand (Admin/Manager only)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/brands", "host": ["{{baseUrl}}"], "path": ["brands"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Acme Co\"\n}" }
+          }
+        },
+        {
+          "name": "List Products",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products?page=1&limit=10&lowStock=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["products"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "lowStock", "value": "false" },
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "categoryId", "value": "", "disabled": true },
+                { "key": "brandId", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Product (Admin/Manager only)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/products", "host": ["{{baseUrl}}"], "path": ["products"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sample Product\",\n  \"sku\": \"SAMPLE1\",\n  \"categoryId\": \"{{categoryId}}\",\n  \"brandId\": \"{{brandId}}\",\n  \"costPrice\": 25,\n  \"sellPrice\": 49.99,\n  \"stockQuantity\": 100,\n  \"reorderThreshold\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Product",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["products", "{{productId}}"] }
+          }
+        },
+        {
+          "name": "Update Product (Admin/Manager only)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["products", "{{productId}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"stockQuantity\": 50\n}" }
+          }
+        },
+        {
+          "name": "Delete Product (Admin/Manager only)",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/products/{{productId}}", "host": ["{{baseUrl}}"], "path": ["products", "{{productId}}"] }
+          }
+        },
+        {
+          "name": "Product Performance",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/performance?from={{rangeFrom}}&to={{rangeTo}}&sortBy=revenue&order=desc&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "performance"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "sortBy", "value": "revenue" },
+                { "key": "order", "value": "desc" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 5 - Orders & Returns",
+      "item": [
+        {
+          "name": "List Orders",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/orders?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "customerId", "value": "", "disabled": true },
+                { "key": "userId", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Order",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.order && body.order._id) { pm.environment.set('orderId', body.order._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/orders", "host": ["{{baseUrl}}"], "path": ["orders"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": \"{{customerId}}\",\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"quantity\": 2, \"unitPrice\": 49.99, \"discount\": 10 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Order",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}"] }
+          }
+        },
+        {
+          "name": "Update Order Items (pending only)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}/items", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}", "items"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    { \"productId\": \"{{productId}}\", \"quantity\": 3, \"unitPrice\": 49.99, \"discount\": 0 }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Order Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/orders/{{orderId}}/status", "host": ["{{baseUrl}}"], "path": ["orders", "{{orderId}}", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"processing\"\n}" }
+          }
+        },
+        {
+          "name": "List Returns",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/returns?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["returns"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request Return (against a delivered order)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.return && body.return._id) { pm.environment.set('returnId', body.return._id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/returns", "host": ["{{baseUrl}}"], "path": ["returns"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"productId\": \"{{productId}}\",\n  \"reason\": \"Item damaged in transit\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Approve Return (Admin/Manager only)",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/returns/{{returnId}}/approve", "host": ["{{baseUrl}}"], "path": ["returns", "{{returnId}}", "approve"] }
+          }
+        },
+        {
+          "name": "Reject Return (Admin/Manager only)",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/returns/{{returnId}}/reject", "host": ["{{baseUrl}}"], "path": ["returns", "{{returnId}}", "reject"] }
+          }
+        },
+        {
+          "name": "Finalize Refund (Admin/Manager only)",
+          "request": {
+            "method": "PATCH",
+            "url": { "raw": "{{baseUrl}}/returns/{{returnId}}/refund", "host": ["{{baseUrl}}"], "path": ["returns", "{{returnId}}", "refund"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 6 - Analytics",
+      "item": [
+        {
+          "name": "Monthly Sales (last 12 months, fixed window)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?metric=monthlySales",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [{ "key": "metric", "value": "monthlySales" }]
+            }
+          }
+        },
+        {
+          "name": "Daily Sales (last 30 days, fixed window)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?metric=dailySales",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [{ "key": "metric", "value": "dailySales" }]
+            }
+          }
+        },
+        {
+          "name": "Top Customers (all-time lifetime value, fixed window)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?metric=topCustomers",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [{ "key": "metric", "value": "topCustomers" }]
+            }
+          }
+        },
+        {
+          "name": "Sales by Category",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?metric=category&from={{rangeFrom}}&to={{rangeTo}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [
+                { "key": "metric", "value": "category" },
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sales by Region",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?metric=region&from={{rangeFrom}}&to={{rangeTo}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [
+                { "key": "metric", "value": "region" },
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revenue Trend (with 7-day moving average)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?metric=revenueTrend&from={{rangeFrom}}&to={{rangeTo}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [
+                { "key": "metric", "value": "revenueTrend" },
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Profit Trend",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/analytics?metric=profitTrend&from={{rangeFrom}}&to={{rangeTo}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["analytics"],
+              "query": [
+                { "key": "metric", "value": "profitTrend" },
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Top Products (reuses Phase 4 performance endpoint)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/products/performance?from={{rangeFrom}}&to={{rangeTo}}&sortBy=revenue&order=desc&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["products", "performance"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "sortBy", "value": "revenue" },
+                { "key": "order", "value": "desc" },
+                { "key": "limit", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 7 - Reports",
+      "item": [
+        {
+          "name": "List Sales Reps (for filter dropdowns)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+          }
+        },
+        {
+          "name": "Promote/Change User Role (Admin only)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/users/{{userId}}/role", "host": ["{{baseUrl}}"], "path": ["users", "{{userId}}", "role"] },
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"sales_manager\"\n}" },
+            "description": "Since there are no more hardcoded manager/admin accounts, an admin uses this to promote a self-registered user (e.g. to sales_manager) after they sign up via Register."
+          }
+        },
+        {
+          "name": "Sales Report (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales?from={{rangeFrom}}&to={{rangeTo}}&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "sales"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "", "disabled": true },
+                { "key": "region", "value": "", "disabled": true },
+                { "key": "userId", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sales Report (export CSV/Excel/PDF)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales?from={{rangeFrom}}&to={{rangeTo}}&format=csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "sales"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "format", "value": "csv", "description": "csv | excel | pdf" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revenue Report (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/revenue?from={{rangeFrom}}&to={{rangeTo}}&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "revenue"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "region", "value": "", "disabled": true },
+                { "key": "userId", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revenue Report (export CSV/Excel/PDF)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/revenue?from={{rangeFrom}}&to={{rangeTo}}&format=excel",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "revenue"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "format", "value": "excel", "description": "csv | excel | pdf" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Customer Report (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/customers?from={{rangeFrom}}&to={{rangeTo}}&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "customers"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "region", "value": "", "disabled": true },
+                { "key": "segment", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Customer Report (export CSV/Excel/PDF)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/customers?from={{rangeFrom}}&to={{rangeTo}}&format=pdf",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "customers"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "format", "value": "pdf", "description": "csv | excel | pdf" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Product Report (JSON, reuses performance endpoint)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/products?from={{rangeFrom}}&to={{rangeTo}}&page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "products"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" },
+                { "key": "categoryId", "value": "", "disabled": true },
+                { "key": "brandId", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Product Report (export CSV/Excel/PDF)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/reports/products?from={{rangeFrom}}&to={{rangeTo}}&format=csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["reports", "products"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "format", "value": "csv", "description": "csv | excel | pdf" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 8 - KPI Dashboard",
+      "item": [
+        {
+          "name": "KPI Dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/kpis?from={{rangeFrom}}&to={{rangeTo}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["kpis"],
+              "query": [
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Site Visits",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/site-visits?from=2026-07-01&to=2026-07-31",
+              "host": ["{{baseUrl}}"],
+              "path": ["site-visits"],
+              "query": [
+                { "key": "from", "value": "2026-07-01" },
+                { "key": "to", "value": "2026-07-31" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Record Site Visits (Admin/Manager only)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/site-visits", "host": ["{{baseUrl}}"], "path": ["site-visits"] },
+            "body": { "mode": "raw", "raw": "{\n  \"date\": \"2026-07-06\",\n  \"visits\": 250\n}" }
+          }
+        },
+        {
+          "name": "List Sales Targets",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/sales-targets?period=2026-07",
+              "host": ["{{baseUrl}}"],
+              "path": ["sales-targets"],
+              "query": [
+                { "key": "period", "value": "2026-07" },
+                { "key": "userId", "value": "", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Set Sales Target (Admin/Manager only, upsert)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{baseUrl}}/sales-targets", "host": ["{{baseUrl}}"], "path": ["sales-targets"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"period\": \"2026-07\",\n  \"targetAmount\": 25000\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Sales Target (Admin/Manager only)",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{baseUrl}}/sales-targets/{{salesTargetId}}", "host": ["{{baseUrl}}"], "path": ["sales-targets", "{{salesTargetId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 9 - Forecasting",
+      "item": [
+        {
+          "name": "Next Month Sales Forecast (fixed 12-month window)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/forecasting?metric=nextMonthSales",
+              "host": ["{{baseUrl}}"],
+              "path": ["forecasting"],
+              "query": [{ "key": "metric", "value": "nextMonthSales" }]
+            }
+          }
+        },
+        {
+          "name": "Seasonal Performance (all-time, by calendar month)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/forecasting?metric=seasonal",
+              "host": ["{{baseUrl}}"],
+              "path": ["forecasting"],
+              "query": [{ "key": "metric", "value": "seasonal" }]
+            }
+          }
+        },
+        {
+          "name": "Revenue Trend Forecast (dashed projected segment)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/forecasting?metric=revenueTrendForecast&from={{rangeFrom}}&to={{rangeTo}}&daysAhead=7",
+              "host": ["{{baseUrl}}"],
+              "path": ["forecasting"],
+              "query": [
+                { "key": "metric", "value": "revenueTrendForecast" },
+                { "key": "from", "value": "{{rangeFrom}}" },
+                { "key": "to", "value": "{{rangeTo}}" },
+                { "key": "daysAhead", "value": "7" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 10 - Notifications",
+      "item": [
+        {
+          "name": "List Notifications (own only)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/notifications?page=1&limit=15",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications"],
+              "query": [
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "15" },
+                { "key": "isRead", "value": "false", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unread Count (for polling badge)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/notifications/unread-count", "host": ["{{baseUrl}}"], "path": ["notifications", "unread-count"] }
+          }
+        },
+        {
+          "name": "Mark Notification as Read",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/notifications/{{notificationId}}/read",
+              "host": ["{{baseUrl}}"],
+              "path": ["notifications", "{{notificationId}}", "read"]
+            }
+          }
+        },
+        {
+          "name": "Mark All Notifications as Read",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/notifications/mark-all-read", "host": ["{{baseUrl}}"], "path": ["notifications", "mark-all-read"] }
+          }
+        },
+        {
+          "name": "Manually Run Notification Checks (Admin only)",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{baseUrl}}/notifications/run-checks", "host": ["{{baseUrl}}"], "path": ["notifications", "run-checks"] }
+          }
+        }
+      ]
+    }
+  ]
+}

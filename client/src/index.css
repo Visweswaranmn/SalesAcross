@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: 248 250 252;
+  --color-surface: 255 255 255;
+  --color-surface-hover: 241 245 249;
+  --color-border: 226 232 240;
+  --color-ink: 15 23 42;
+  --color-ink-muted: 100 116 139;
+  --color-ink-subtle: 148 163 184;
+}
+
+.dark {
+  --color-bg: 6 10 20;
+  --color-surface: 15 21 36;
+  --color-surface-hover: 24 32 51;
+  --color-border: 34 44 66;
+  --color-ink: 241 245 249;
+  --color-ink-muted: 148 163 184;
+  --color-ink-subtle: 100 116 139;
+}
+
+body {
+  margin: 0;
+  background-color: rgb(var(--color-bg));
+  color: rgb(var(--color-ink));
+  font-family: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+* {
+  scrollbar-color: rgb(var(--color-border)) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgb(var(--color-border));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
