@@ -6,9 +6,11 @@ import { Pagination } from "../components/Pagination";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
 import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { SkeletonTableRows } from "../components/ui/Skeleton";
 import { buttonClasses } from "../components/ui/Button";
 import { FilterBar } from "../components/ui/FilterBar";
+import { PageHeader } from "../components/ui/PageHeader";
 import { formatCurrency } from "../utils/format";
 import { ORDER_STATUSES, type OrderView, type PaginatedResponse } from "../types";
 
@@ -43,12 +45,14 @@ export function Orders() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Orders</h2>
-        <Link to="/orders/new" className={buttonClasses("primary", "md")}>
-          <PlusCircle className="size-4" /> Create Order
-        </Link>
-      </div>
+      <PageHeader
+        title="Orders"
+        actions={
+          <Link to="/orders/new" className={buttonClasses("primary", "md")}>
+            <PlusCircle className="size-4" /> Create Order
+          </Link>
+        }
+      />
 
       <FilterBar
         hasActiveFilters={!!status}
@@ -63,6 +67,7 @@ export function Orders() {
             setPage(1);
             setStatus(e.target.value);
           }}
+          aria-label="Filter by status"
           className="rounded-xl border border-border bg-surface px-3 py-2 text-sm capitalize text-ink"
         >
           <option value="">All statuses</option>
@@ -74,11 +79,7 @@ export function Orders() {
         </select>
       </FilterBar>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {(data || isLoading) && (
         <Card>

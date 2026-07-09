@@ -10,6 +10,7 @@ import { RevenueTrendChart } from "../components/charts/RevenueTrendChart";
 import { ProfitTrendChart } from "../components/charts/ProfitTrendChart";
 import { TopCustomersChart } from "../components/charts/TopCustomersChart";
 import { TopProductsChart } from "../components/charts/TopProductsChart";
+import { PageHeader } from "../components/ui/PageHeader";
 import { presetToRange, type DateRangePreset, type DateRangeValue } from "../utils/dateRanges";
 import type {
   MonthlySalesPoint,
@@ -37,10 +38,23 @@ export function Analytics() {
   const [profitTrend, setProfitTrend] = useState<ProfitTrendPoint[] | null>(null);
   const [topProducts, setTopProducts] = useState<ProductPerformance[] | null>(null);
 
+  const [hasStaticError, setHasStaticError] = useState(false);
+  const [hasRangeError, setHasRangeError] = useState(false);
+
   useEffect(() => {
-    api.get<{ data: MonthlySalesPoint[] }>("/analytics", { params: { metric: "monthlySales" } }).then((res) => setMonthlySales(res.data.data));
-    api.get<{ data: DailySalesPoint[] }>("/analytics", { params: { metric: "dailySales" } }).then((res) => setDailySales(res.data.data));
-    api.get<{ data: TopCustomer[] }>("/analytics", { params: { metric: "topCustomers" } }).then((res) => setTopCustomers(res.data.data));
+    setHasStaticError(false);
+    api
+      .get<{ data: MonthlySalesPoint[] }>("/analytics", { params: { metric: "monthlySales" } })
+      .then((res) => setMonthlySales(res.data.data))
+      .catch(() => setHasStaticError(true));
+    api
+      .get<{ data: DailySalesPoint[] }>("/analytics", { params: { metric: "dailySales" } })
+      .then((res) => setDailySales(res.data.data))
+      .catch(() => setHasStaticError(true));
+    api
+      .get<{ data: TopCustomer[] }>("/analytics", { params: { metric: "topCustomers" } })
+      .then((res) => setTopCustomers(res.data.data))
+      .catch(() => setHasStaticError(true));
   }, []);
 
   useEffect(() => {
@@ -49,21 +63,31 @@ export function Analytics() {
     setRevenueTrend(null);
     setProfitTrend(null);
     setTopProducts(null);
+    setHasRangeError(false);
 
     const params = { from: range.from, to: range.to };
-    api.get<{ data: CategorySales[] }>("/analytics", { params: { metric: "category", ...params } }).then((res) => setCategory(res.data.data));
-    api.get<{ data: RegionSales[] }>("/analytics", { params: { metric: "region", ...params } }).then((res) => setRegion(res.data.data));
+    api
+      .get<{ data: CategorySales[] }>("/analytics", { params: { metric: "category", ...params } })
+      .then((res) => setCategory(res.data.data))
+      .catch(() => setHasRangeError(true));
+    api
+      .get<{ data: RegionSales[] }>("/analytics", { params: { metric: "region", ...params } })
+      .then((res) => setRegion(res.data.data))
+      .catch(() => setHasRangeError(true));
     api
       .get<{ data: RevenueTrendPoint[] }>("/analytics", { params: { metric: "revenueTrend", ...params } })
-      .then((res) => setRevenueTrend(res.data.data));
+      .then((res) => setRevenueTrend(res.data.data))
+      .catch(() => setHasRangeError(true));
     api
       .get<{ data: ProfitTrendPoint[] }>("/analytics", { params: { metric: "profitTrend", ...params } })
-      .then((res) => setProfitTrend(res.data.data));
+      .then((res) => setProfitTrend(res.data.data))
+      .catch(() => setHasRangeError(true));
     api
       .get<PaginatedResponse<ProductPerformance>>("/products/performance", {
         params: { ...params, sortBy: "revenue", order: "desc", limit: 10 },
       })
-      .then((res) => setTopProducts(res.data.items));
+      .then((res) => setTopProducts(res.data.items))
+      .catch(() => setHasRangeError(true));
   }, [range.from, range.to]);
 
   function handleRangeChange(nextPreset: DateRangePreset, nextRange: DateRangeValue) {
@@ -73,18 +97,33 @@ export function Analytics() {
 
   return (
     <div>
-      <h2 className="mb-5 text-lg font-bold text-ink">Analytics</h2>
+      <PageHeader title="Analytics" />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChartCard title="Monthly Sales (last 12 months)" isLoading={!monthlySales} isEmpty={!!monthlySales && monthlySales.every((d) => d.revenue === 0)}>
+        <ChartCard
+          title="Monthly Sales (last 12 months)"
+          isLoading={!monthlySales}
+          isEmpty={!!monthlySales && monthlySales.every((d) => d.revenue === 0)}
+          isError={hasStaticError && !monthlySales}
+        >
           {monthlySales && <MonthlySalesChart data={monthlySales} />}
         </ChartCard>
 
-        <ChartCard title="Daily Sales (last 30 days)" isLoading={!dailySales} isEmpty={!!dailySales && dailySales.every((d) => d.revenue === 0)}>
+        <ChartCard
+          title="Daily Sales (last 30 days)"
+          isLoading={!dailySales}
+          isEmpty={!!dailySales && dailySales.every((d) => d.revenue === 0)}
+          isError={hasStaticError && !dailySales}
+        >
           {dailySales && <DailySalesChart data={dailySales} />}
         </ChartCard>
 
-        <ChartCard title="Top Customers (all-time lifetime value)" isLoading={!topCustomers} isEmpty={!!topCustomers && topCustomers.length === 0}>
+        <ChartCard
+          title="Top Customers (all-time lifetime value)"
+          isLoading={!topCustomers}
+          isEmpty={!!topCustomers && topCustomers.length === 0}
+          isError={hasStaticError && !topCustomers}
+        >
           {topCustomers && <TopCustomersChart data={topCustomers} />}
         </ChartCard>
       </div>
@@ -95,23 +134,48 @@ export function Analytics() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ChartCard title="Sales by Category" isLoading={!category} isEmpty={!!category && category.length === 0}>
+        <ChartCard
+          title="Sales by Category"
+          isLoading={!category}
+          isEmpty={!!category && category.length === 0}
+          isError={hasRangeError && !category}
+        >
           {category && <SalesByCategoryChart data={category} />}
         </ChartCard>
 
-        <ChartCard title="Sales by Region" isLoading={!region} isEmpty={!!region && region.every((r) => r.revenue === 0)}>
+        <ChartCard
+          title="Sales by Region"
+          isLoading={!region}
+          isEmpty={!!region && region.every((r) => r.revenue === 0)}
+          isError={hasRangeError && !region}
+        >
           {region && <SalesByRegionChart data={region} />}
         </ChartCard>
 
-        <ChartCard title="Revenue Trend" isLoading={!revenueTrend} isEmpty={!!revenueTrend && revenueTrend.every((d) => d.revenue === 0)}>
+        <ChartCard
+          title="Revenue Trend"
+          isLoading={!revenueTrend}
+          isEmpty={!!revenueTrend && revenueTrend.every((d) => d.revenue === 0)}
+          isError={hasRangeError && !revenueTrend}
+        >
           {revenueTrend && <RevenueTrendChart data={revenueTrend} />}
         </ChartCard>
 
-        <ChartCard title="Profit Trend" isLoading={!profitTrend} isEmpty={!!profitTrend && profitTrend.every((d) => d.profit === 0)}>
+        <ChartCard
+          title="Profit Trend"
+          isLoading={!profitTrend}
+          isEmpty={!!profitTrend && profitTrend.every((d) => d.profit === 0)}
+          isError={hasRangeError && !profitTrend}
+        >
           {profitTrend && <ProfitTrendChart data={profitTrend} />}
         </ChartCard>
 
-        <ChartCard title="Top Products (by revenue)" isLoading={!topProducts} isEmpty={!!topProducts && topProducts.length === 0}>
+        <ChartCard
+          title="Top Products (by revenue)"
+          isLoading={!topProducts}
+          isEmpty={!!topProducts && topProducts.length === 0}
+          isError={hasRangeError && !topProducts}
+        >
           {topProducts && <TopProductsChart data={topProducts} />}
         </ChartCard>
       </div>

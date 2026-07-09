@@ -6,9 +6,11 @@ import { Pagination } from "../components/Pagination";
 import { SegmentBadge } from "../components/SegmentBadge";
 import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { SkeletonTableRows } from "../components/ui/Skeleton";
 import { buttonClasses } from "../components/ui/Button";
 import { FilterBar } from "../components/ui/FilterBar";
+import { PageHeader } from "../components/ui/PageHeader";
 import { SearchInput } from "../components/ui/SearchInput";
 import { REGIONS, type Customer, type PaginatedResponse } from "../types";
 
@@ -46,12 +48,14 @@ export function Customers() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Customers</h2>
-        <Link to="/customers/new" className={buttonClasses("primary", "md")}>
-          <UserPlus className="size-4" /> Add Customer
-        </Link>
-      </div>
+      <PageHeader
+        title="Customers"
+        actions={
+          <Link to="/customers/new" className={buttonClasses("primary", "md")}>
+            <UserPlus className="size-4" /> Add Customer
+          </Link>
+        }
+      />
 
       <FilterBar
         hasActiveFilters={!!search || !!region}
@@ -86,11 +90,7 @@ export function Customers() {
         </select>
       </FilterBar>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {(data || isLoading) && (
         <Card>

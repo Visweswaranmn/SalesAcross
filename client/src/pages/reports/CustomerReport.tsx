@@ -7,7 +7,10 @@ import { ExportButtons } from "../../components/ExportButtons";
 import { SegmentBadge } from "../../components/SegmentBadge";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { SkeletonTableRows } from "../../components/ui/Skeleton";
+import { extractErrorMessage } from "../../utils/apiError";
 import { presetToRange, type DateRangePreset, type DateRangeValue } from "../../utils/dateRanges";
 import { formatCurrency, formatNumber } from "../../utils/format";
 import {
@@ -38,8 +41,8 @@ export function CustomerReport() {
       .then((res) => {
         if (!cancelled) setData(res.data);
       })
-      .catch(() => {
-        if (!cancelled) setError("Failed to load customer report");
+      .catch((err) => {
+        if (!cancelled) setError(extractErrorMessage(err, "Failed to load customer report"));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -58,10 +61,7 @@ export function CustomerReport() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Customer Report</h2>
-        <ExportButtons path="/reports/customers" params={params} filenameBase="customer-report" />
-      </div>
+      <PageHeader title="Customer Report" actions={<ExportButtons path="/reports/customers" params={params} filenameBase="customer-report" />} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -72,6 +72,7 @@ export function CustomerReport() {
               setPage(1);
               setRegion(e.target.value);
             }}
+            aria-label="Filter by region"
             className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink"
           >
             <option value="">All regions</option>
@@ -87,6 +88,7 @@ export function CustomerReport() {
               setPage(1);
               setSegment(e.target.value);
             }}
+            aria-label="Filter by segment"
             className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink"
           >
             <option value="">All segments</option>
@@ -99,11 +101,7 @@ export function CustomerReport() {
         </div>
       </Card>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {(data || isLoading) && (
         <Card>

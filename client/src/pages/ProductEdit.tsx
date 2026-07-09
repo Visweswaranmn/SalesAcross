@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../api/api";
 import { ProductForm, type ProductFormValues } from "../components/ProductForm";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { SkeletonForm } from "../components/ui/Skeleton";
 import type { Product } from "../types";
 
 export function ProductEdit() {
@@ -30,30 +32,31 @@ export function ProductEdit() {
     navigate(`/products/${id}`);
   }
 
+  if (error) {
+    return <ErrorBanner message={error} />;
+  }
+
+  if (!product) {
+    return <SkeletonForm />;
+  }
+
   return (
     <div>
       <h2 className="mb-5 text-lg font-bold text-ink">Edit Product</h2>
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
-      {product && (
-        <ProductForm
-          initialValues={{
-            name: product.name,
-            sku: product.sku,
-            categoryId: product.categoryId?._id,
-            brandId: product.brandId?._id,
-            costPrice: product.costPrice,
-            sellPrice: product.sellPrice,
-            stockQuantity: product.stockQuantity,
-            reorderThreshold: product.reorderThreshold,
-          }}
-          submitLabel="Save Changes"
-          onSubmit={handleSubmit}
-        />
-      )}
+      <ProductForm
+        initialValues={{
+          name: product.name,
+          sku: product.sku,
+          categoryId: product.categoryId?._id,
+          brandId: product.brandId?._id,
+          costPrice: product.costPrice,
+          sellPrice: product.sellPrice,
+          stockQuantity: product.stockQuantity,
+          reorderThreshold: product.reorderThreshold,
+        }}
+        submitLabel="Save Changes"
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }

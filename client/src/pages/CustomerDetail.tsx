@@ -10,6 +10,10 @@ import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Button, buttonClasses } from "../components/ui/Button";
 import { ConfirmDialog } from "../components/ui/ConfirmDialog";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { PageHeader } from "../components/ui/PageHeader";
+import { SkeletonDetailPage, Skeleton } from "../components/ui/Skeleton";
+import { extractErrorMessage } from "../utils/apiError";
 import { formatCurrency, formatNumber } from "../utils/format";
 import type { Customer, OrderView, PaginatedResponse } from "../types";
 
@@ -68,12 +72,7 @@ export function CustomerDetail() {
       showToast("Customer deleted");
       navigate("/customers");
     } catch (err) {
-      const message =
-        err && typeof err === "object" && "response" in err
-          ? // @ts-expect-error - narrow axios error shape at runtime
-            (err.response?.data?.error ?? "Failed to delete customer")
-          : "Failed to delete customer";
-      setDeleteError(message);
+      setDeleteError(extractErrorMessage(err, "Failed to delete customer"));
     } finally {
       setIsDeleting(false);
       setIsConfirmOpen(false);
@@ -81,34 +80,32 @@ export function CustomerDetail() {
   }
 
   if (error) {
-    return (
-      <div className="rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-        {error}
-      </div>
-    );
+    return <ErrorBanner message={error} />;
   }
 
   if (!profile) {
-    return <p className="text-ink-muted">Loading...</p>;
+    return <SkeletonDetailPage />;
   }
 
   const { customer, lifetimeValue, deliveredOrderCount } = profile;
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">{customer.name}</h2>
-        {canManage && (
-          <div className="flex gap-2">
-            <Link to={`/customers/${id}/edit`} className={buttonClasses("outline", "sm")}>
-              <Pencil className="size-3.5" /> Edit
-            </Link>
-            <Button variant="danger" size="sm" onClick={() => setIsConfirmOpen(true)} icon={<Trash2 className="size-3.5" />}>
-              Delete
-            </Button>
-          </div>
-        )}
-      </div>
+      <PageHeader
+        title={customer.name}
+        actions={
+          canManage && (
+            <>
+              <Link to={`/customers/${id}/edit`} className={buttonClasses("outline", "sm")}>
+                <Pencil className="size-3.5" /> Edit
+              </Link>
+              <Button variant="danger" size="sm" onClick={() => setIsConfirmOpen(true)} icon={<Trash2 className="size-3.5" />}>
+                Delete
+              </Button>
+            </>
+          )
+        }
+      />
 
       <ConfirmDialog
         isOpen={isConfirmOpen}
@@ -119,11 +116,7 @@ export function CustomerDetail() {
         onCancel={() => setIsConfirmOpen(false)}
       />
 
-      {deleteError && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {deleteError}
-        </div>
-      )}
+      <ErrorBanner message={deleteError} className="mb-4" />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -161,7 +154,11 @@ export function CustomerDetail() {
       <Card>
         <h3 className="mb-3 text-base font-semibold text-ink">Purchase History</h3>
         {!orders ? (
-          <p className="text-sm text-ink-muted">Loading...</p>
+          <div className="space-y-2">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <Skeleton key={i} className="h-9 w-full" />
+            ))}
+          </div>
         ) : orders.items.length === 0 ? (
           <EmptyState icon={<Receipt className="size-6" />} title="No orders yet" />
         ) : (

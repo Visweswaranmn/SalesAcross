@@ -35,3 +35,35 @@ export function SkeletonTableRows({ rows = 5, cols = 4 }: { rows?: number; cols?
     </>
   );
 }
+
+export function SkeletonDetailPage({ cards = 4 }: { cards?: number }) {
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-9 w-28" />
+      </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: cards }).map((_, i) => (
+          <SkeletonCard key={i} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonForm({ fields = 4 }: { fields?: number }) {
+  return (
+    <div>
+      <Skeleton className="mb-5 h-6 w-48" />
+      <div className="max-w-lg space-y-4 rounded-card border border-border bg-surface p-6">
+        {Array.from({ length: fields }).map((_, i) => (
+          <div key={i}>
+            <Skeleton className="mb-1.5 h-3.5 w-20" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

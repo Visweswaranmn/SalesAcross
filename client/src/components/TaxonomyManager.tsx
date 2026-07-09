@@ -1,14 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { isAxiosError } from "axios";
 import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import api from "../api/api";
 import { useToast } from "../context/ToastContext";
+import { extractErrorMessage } from "../utils/apiError";
 import { Card } from "./ui/Card";
 import { Button } from "./ui/Button";
 import { ConfirmDialog } from "./ui/ConfirmDialog";
 import { EmptyState } from "./ui/EmptyState";
 import { Skeleton } from "./ui/Skeleton";
 import { Tooltip } from "./ui/Tooltip";
+import { ErrorBanner } from "./ui/ErrorBanner";
 
 interface TaxonomyItem {
   _id: string;
@@ -20,10 +21,6 @@ interface TaxonomyManagerProps {
   apiPath: string;
   itemLabel: string;
   icon: React.ReactNode;
-}
-
-function extractErrorMessage(err: unknown, fallback: string): string {
-  return isAxiosError(err) && err.response?.data?.error ? err.response.data.error : fallback;
 }
 
 export function TaxonomyManager({ title, apiPath, itemLabel, icon }: TaxonomyManagerProps) {
@@ -42,7 +39,10 @@ export function TaxonomyManager({ title, apiPath, itemLabel, icon }: TaxonomyMan
   const [isDeleting, setIsDeleting] = useState(false);
 
   function load() {
-    api.get<{ items: TaxonomyItem[] }>(apiPath).then((res) => setItems(res.data.items));
+    api
+      .get<{ items: TaxonomyItem[] }>(apiPath)
+      .then((res) => setItems(res.data.items))
+      .catch((err) => setError(extractErrorMessage(err, `Failed to load ${itemLabel}s`)));
   }
 
   useEffect(() => {
@@ -123,11 +123,7 @@ export function TaxonomyManager({ title, apiPath, itemLabel, icon }: TaxonomyMan
         {title}
       </h3>
 
-      {error && (
-        <div className="mb-3 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-3" />
 
       <form onSubmit={handleAdd} className="mb-4 flex gap-2">
         <input

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { isAxiosError } from "axios";
+import { motion } from "framer-motion";
 import { BarChart3, CheckCircle2, LineChart, ShieldCheck, TrendingUp } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { extractErrorMessage } from "../utils/apiError";
 
 const FEATURES = [
   { icon: TrendingUp, text: "Real-time revenue, profit, and growth tracking" },
@@ -36,8 +37,7 @@ export function Login() {
       await login(email, password);
       navigate("/", { replace: true });
     } catch (err) {
-      const message = isAxiosError(err) && err.response?.data?.error ? err.response.data.error : "Login failed";
-      setError(message);
+      setError(extractErrorMessage(err, "Login failed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -113,18 +113,7 @@ export function Login() {
           <p className="mt-1 text-sm text-ink-muted">Sign in to your dashboard</p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <AnimatePresence>
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500"
-                >
-                  {error}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <ErrorBanner message={error} animated />
 
             <Input label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             <Input

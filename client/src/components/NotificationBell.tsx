@@ -54,15 +54,23 @@ export function NotificationBell() {
   }
 
   async function handleMarkRead(id: string) {
-    await api.patch(`/notifications/${id}/read`);
-    setRecent((prev) => prev?.map((n) => (n._id === id ? { ...n, isRead: true } : n)) ?? null);
-    loadUnreadCount();
+    try {
+      await api.patch(`/notifications/${id}/read`);
+      setRecent((prev) => prev?.map((n) => (n._id === id ? { ...n, isRead: true } : n)) ?? null);
+      loadUnreadCount();
+    } catch {
+      // Non-critical: the bell will reconcile on its next poll.
+    }
   }
 
   async function handleMarkAllRead() {
-    await api.post("/notifications/mark-all-read");
-    setRecent((prev) => prev?.map((n) => ({ ...n, isRead: true })) ?? null);
-    loadUnreadCount();
+    try {
+      await api.post("/notifications/mark-all-read");
+      setRecent((prev) => prev?.map((n) => ({ ...n, isRead: true })) ?? null);
+      loadUnreadCount();
+    } catch {
+      // Non-critical: the bell will reconcile on its next poll.
+    }
   }
 
   return (
@@ -71,6 +79,9 @@ export function NotificationBell() {
         <button
           type="button"
           onClick={handleToggle}
+          aria-label="Notifications"
+          aria-haspopup="true"
+          aria-expanded={isOpen}
           className="relative rounded-xl p-2 text-ink-muted hover:bg-surface-hover hover:text-ink"
         >
           <Bell className="size-[18px]" />

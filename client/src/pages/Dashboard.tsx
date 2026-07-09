@@ -5,8 +5,10 @@ import api from "../api/api";
 import { DateRangeSelector } from "../components/DateRangeSelector";
 import { KpiCard } from "../components/KpiCard";
 import { EmptyState } from "../components/ui/EmptyState";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { SkeletonCard, SkeletonTableRows } from "../components/ui/Skeleton";
 import { useAuth } from "../context/AuthContext";
+import { extractErrorMessage } from "../utils/apiError";
 import { presetToRange, type DateRangePreset, type DateRangeValue } from "../utils/dateRanges";
 import { formatCurrency, formatNumber } from "../utils/format";
 import type { DashboardKpis } from "../types";
@@ -29,8 +31,8 @@ export function Dashboard() {
       .then((res) => {
         if (!cancelled) setKpis(res.data);
       })
-      .catch(() => {
-        if (!cancelled) setError("Failed to load dashboard data");
+      .catch((err) => {
+        if (!cancelled) setError(extractErrorMessage(err, "Failed to load dashboard data"));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -56,7 +58,7 @@ export function Dashboard() {
         transition={{ duration: 0.3 }}
         className="mb-6 overflow-hidden rounded-card bg-gradient-to-br from-primary-700 via-primary-600 to-secondary-600 p-6 text-white shadow-card"
       >
-        <h1 className="text-xl font-bold">Welcome back{firstName ? `, ${firstName}` : ""} 👋</h1>
+        <h1 className="text-xl font-bold">Welcome back{firstName ? `, ${firstName}` : ""}</h1>
         <p className="mt-1 text-sm text-white/80">Here&apos;s how your business is performing.</p>
       </motion.div>
 
@@ -65,11 +67,7 @@ export function Dashboard() {
         <DateRangeSelector preset={preset} range={range} onChange={handleRangeChange} />
       </div>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {isLoading && !kpis && (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

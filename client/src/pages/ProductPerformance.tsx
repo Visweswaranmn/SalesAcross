@@ -5,7 +5,10 @@ import { DateRangeSelector } from "../components/DateRangeSelector";
 import { Pagination } from "../components/Pagination";
 import { Card } from "../components/ui/Card";
 import { EmptyState } from "../components/ui/EmptyState";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { PageHeader } from "../components/ui/PageHeader";
 import { SkeletonTableRows } from "../components/ui/Skeleton";
+import { extractErrorMessage } from "../utils/apiError";
 import { presetToRange, type DateRangePreset, type DateRangeValue } from "../utils/dateRanges";
 import { formatCurrency, formatNumber } from "../utils/format";
 import type { PaginatedResponse, ProductPerformance as ProductPerformanceRow } from "../types";
@@ -41,8 +44,8 @@ export function ProductPerformance() {
       .then((res) => {
         if (!cancelled) setData(res.data);
       })
-      .catch(() => {
-        if (!cancelled) setError("Failed to load product performance");
+      .catch((err) => {
+        if (!cancelled) setError(extractErrorMessage(err, "Failed to load product performance"));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -71,16 +74,9 @@ export function ProductPerformance() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Product Performance</h2>
-        <DateRangeSelector preset={preset} range={range} onChange={handleRangeChange} />
-      </div>
+      <PageHeader title="Product Performance" actions={<DateRangeSelector preset={preset} range={range} onChange={handleRangeChange} />} />
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {(data || isLoading) && (
         <Card>

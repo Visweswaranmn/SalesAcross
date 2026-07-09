@@ -7,6 +7,10 @@ import { RevenueTrendForecastChart } from "../components/charts/RevenueTrendFore
 import { SeasonalPerformanceChart } from "../components/charts/SeasonalPerformanceChart";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { PageHeader } from "../components/ui/PageHeader";
+import { Skeleton } from "../components/ui/Skeleton";
+import { extractErrorMessage } from "../utils/apiError";
 import { presetToRange, type DateRangePreset, type DateRangeValue } from "../utils/dateRanges";
 import { formatCurrency } from "../utils/format";
 import type { NextMonthForecast, RevenueTrendForecast, SeasonalPerformance } from "../types";
@@ -29,8 +33,14 @@ export function Forecasting() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.get<NextMonthForecast>("/forecasting", { params: { metric: "nextMonthSales" } }).then((res) => setNextMonth(res.data));
-    api.get<SeasonalPerformance>("/forecasting", { params: { metric: "seasonal" } }).then((res) => setSeasonal(res.data));
+    api
+      .get<NextMonthForecast>("/forecasting", { params: { metric: "nextMonthSales" } })
+      .then((res) => setNextMonth(res.data))
+      .catch((err) => setError(extractErrorMessage(err, "Failed to load next month forecast")));
+    api
+      .get<SeasonalPerformance>("/forecasting", { params: { metric: "seasonal" } })
+      .then((res) => setSeasonal(res.data))
+      .catch((err) => setError(extractErrorMessage(err, "Failed to load seasonal performance")));
   }, []);
 
   useEffect(() => {
@@ -43,8 +53,8 @@ export function Forecasting() {
       .then((res) => {
         if (!cancelled) setRevenueTrend(res.data);
       })
-      .catch(() => {
-        if (!cancelled) setError("Failed to load revenue trend forecast");
+      .catch((err) => {
+        if (!cancelled) setError(extractErrorMessage(err, "Failed to load revenue trend forecast"));
       });
     return () => {
       cancelled = true;
@@ -58,10 +68,10 @@ export function Forecasting() {
 
   return (
     <div>
-      <h2 className="mb-2 text-lg font-bold text-ink">Forecasting</h2>
-      <p className="mb-5 text-xs text-ink-subtle">
-        All figures below are statistical estimates (linear regression over historical data), not guarantees.
-      </p>
+      <PageHeader
+        title="Forecasting"
+        description="All figures below are statistical estimates (linear regression over historical data), not guarantees."
+      />
 
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
@@ -78,7 +88,10 @@ export function Forecasting() {
               </p>
             </>
           ) : (
-            <p className="text-sm text-ink-muted">Loading...</p>
+            <div className="space-y-2">
+              <Skeleton className="h-7 w-32" />
+              <Skeleton className="h-3 w-full" />
+            </div>
           )}
         </Card>
 
@@ -107,15 +120,11 @@ export function Forecasting() {
         <DateRangeSelector preset={preset} range={range} onChange={handleRangeChange} />
       </div>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       <Card>
         {!revenueTrend ? (
-          <p className="text-sm text-ink-muted">Loading...</p>
+          <Skeleton className="h-64 w-full" />
         ) : (
           <>
             <RevenueTrendForecastChart historical={revenueTrend.historical} projected={revenueTrend.projected} />

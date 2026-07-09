@@ -6,7 +6,10 @@ import { Pagination } from "../../components/Pagination";
 import { ExportButtons } from "../../components/ExportButtons";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { SkeletonTableRows } from "../../components/ui/Skeleton";
+import { extractErrorMessage } from "../../utils/apiError";
 import { presetToRange, type DateRangePreset, type DateRangeValue } from "../../utils/dateRanges";
 import { formatCurrency, formatNumber } from "../../utils/format";
 import type { ProductPerformance, PaginatedResponse, Category, Brand } from "../../types";
@@ -24,8 +27,14 @@ export function ProductReport() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    api.get<{ items: Category[] }>("/categories").then((res) => setCategories(res.data.items));
-    api.get<{ items: Brand[] }>("/brands").then((res) => setBrands(res.data.items));
+    api
+      .get<{ items: Category[] }>("/categories")
+      .then((res) => setCategories(res.data.items))
+      .catch((err) => setError(extractErrorMessage(err, "Failed to load categories")));
+    api
+      .get<{ items: Brand[] }>("/brands")
+      .then((res) => setBrands(res.data.items))
+      .catch((err) => setError(extractErrorMessage(err, "Failed to load brands")));
   }, []);
 
   const params = {
@@ -44,8 +53,8 @@ export function ProductReport() {
       .then((res) => {
         if (!cancelled) setData(res.data);
       })
-      .catch(() => {
-        if (!cancelled) setError("Failed to load product report");
+      .catch((err) => {
+        if (!cancelled) setError(extractErrorMessage(err, "Failed to load product report"));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -64,10 +73,7 @@ export function ProductReport() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Product Report</h2>
-        <ExportButtons path="/reports/products" params={params} filenameBase="product-report" />
-      </div>
+      <PageHeader title="Product Report" actions={<ExportButtons path="/reports/products" params={params} filenameBase="product-report" />} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -78,6 +84,7 @@ export function ProductReport() {
               setPage(1);
               setCategoryId(e.target.value);
             }}
+            aria-label="Filter by category"
             className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink"
           >
             <option value="">All categories</option>
@@ -93,6 +100,7 @@ export function ProductReport() {
               setPage(1);
               setBrandId(e.target.value);
             }}
+            aria-label="Filter by brand"
             className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink"
           >
             <option value="">All brands</option>
@@ -105,11 +113,7 @@ export function ProductReport() {
         </div>
       </Card>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {(data || isLoading) && (
         <Card>

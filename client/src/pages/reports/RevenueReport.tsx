@@ -7,7 +7,10 @@ import { Pagination } from "../../components/Pagination";
 import { ExportButtons } from "../../components/ExportButtons";
 import { Card } from "../../components/ui/Card";
 import { EmptyState } from "../../components/ui/EmptyState";
+import { ErrorBanner } from "../../components/ui/ErrorBanner";
+import { PageHeader } from "../../components/ui/PageHeader";
 import { SkeletonTableRows } from "../../components/ui/Skeleton";
+import { extractErrorMessage } from "../../utils/apiError";
 import { presetToRange, type DateRangePreset, type DateRangeValue } from "../../utils/dateRanges";
 import { formatCurrency, formatNumber } from "../../utils/format";
 import { REGIONS, type RevenueReportRow, type UserSummary, type PaginatedResponse } from "../../types";
@@ -28,7 +31,10 @@ export function RevenueReport() {
 
   useEffect(() => {
     if (canFilterByRep) {
-      api.get<{ items: UserSummary[] }>("/users").then((res) => setReps(res.data.items));
+      api
+        .get<{ items: UserSummary[] }>("/users")
+        .then((res) => setReps(res.data.items))
+        .catch((err) => setError(extractErrorMessage(err, "Failed to load sales reps")));
     }
   }, [canFilterByRep]);
 
@@ -43,8 +49,8 @@ export function RevenueReport() {
       .then((res) => {
         if (!cancelled) setData(res.data);
       })
-      .catch(() => {
-        if (!cancelled) setError("Failed to load revenue report");
+      .catch((err) => {
+        if (!cancelled) setError(extractErrorMessage(err, "Failed to load revenue report"));
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);
@@ -63,10 +69,7 @@ export function RevenueReport() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Revenue Report</h2>
-        <ExportButtons path="/reports/revenue" params={params} filenameBase="revenue-report" />
-      </div>
+      <PageHeader title="Revenue Report" actions={<ExportButtons path="/reports/revenue" params={params} filenameBase="revenue-report" />} />
 
       <Card className="mb-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -77,6 +80,7 @@ export function RevenueReport() {
               setPage(1);
               setRegion(e.target.value);
             }}
+            aria-label="Filter by region"
             className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink"
           >
             <option value="">All regions</option>
@@ -93,6 +97,7 @@ export function RevenueReport() {
                 setPage(1);
                 setUserId(e.target.value);
               }}
+              aria-label="Filter by sales rep"
               className="rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink"
             >
               <option value="">All reps</option>
@@ -106,11 +111,7 @@ export function RevenueReport() {
         </div>
       </Card>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {(data || isLoading) && (
         <Card>

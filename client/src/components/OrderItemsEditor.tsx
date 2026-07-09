@@ -69,6 +69,7 @@ export function OrderItemsEditor({ lines, onChange }: OrderItemsEditorProps) {
                   <select
                     value={line.productId}
                     onChange={(e) => handleProductChange(i, e.target.value)}
+                    aria-label="Product"
                     className="w-full rounded-lg border border-border bg-surface px-2 py-1.5 text-ink focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                   >
                     {products.map((p) => (
@@ -84,6 +85,7 @@ export function OrderItemsEditor({ lines, onChange }: OrderItemsEditorProps) {
                     min={1}
                     value={line.quantity}
                     onChange={(e) => updateLine(i, { quantity: Number(e.target.value) })}
+                    aria-label="Quantity"
                     className="w-20 rounded-lg border border-border bg-surface px-2 py-1.5 text-ink focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                   />
                 </td>
@@ -94,6 +96,7 @@ export function OrderItemsEditor({ lines, onChange }: OrderItemsEditorProps) {
                     step="0.01"
                     value={line.unitPrice}
                     onChange={(e) => updateLine(i, { unitPrice: Number(e.target.value) })}
+                    aria-label="Unit price"
                     className="w-24 rounded-lg border border-border bg-surface px-2 py-1.5 text-ink focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                   />
                 </td>
@@ -104,6 +107,7 @@ export function OrderItemsEditor({ lines, onChange }: OrderItemsEditorProps) {
                     max={100}
                     value={line.discount}
                     onChange={(e) => updateLine(i, { discount: Number(e.target.value) })}
+                    aria-label="Discount percent"
                     className="w-20 rounded-lg border border-border bg-surface px-2 py-1.5 text-ink focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20"
                   />
                 </td>

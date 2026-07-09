@@ -7,6 +7,10 @@ import { nextValidStatuses } from "../utils/orderStatusTransitions";
 import { OrderStatusBadge } from "../components/OrderStatusBadge";
 import { Card } from "../components/ui/Card";
 import { Button, buttonClasses } from "../components/ui/Button";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { PageHeader } from "../components/ui/PageHeader";
+import { SkeletonDetailPage } from "../components/ui/Skeleton";
+import { extractErrorMessage } from "../utils/apiError";
 import type { OrderView, OrderStatus } from "../types";
 
 function refLabel(ref: unknown, field: string): string {
@@ -51,12 +55,7 @@ export function OrderDetail() {
       await api.patch(`/orders/${id}/status`, { status });
       load();
     } catch (err) {
-      const message =
-        err && typeof err === "object" && "response" in err
-          ? // @ts-expect-error - narrow axios error shape at runtime
-            (err.response?.data?.error ?? "Failed to update status")
-          : "Failed to update status";
-      setActionError(message);
+      setActionError(extractErrorMessage(err, "Failed to update status"));
     }
   }
 
@@ -68,24 +67,15 @@ export function OrderDetail() {
       setReturnReason("");
       load();
     } catch (err) {
-      const message =
-        err && typeof err === "object" && "response" in err
-          ? // @ts-expect-error - narrow axios error shape at runtime
-            (err.response?.data?.error ?? "Failed to request return")
-          : "Failed to request return";
-      setActionError(message);
+      setActionError(extractErrorMessage(err, "Failed to request return"));
     }
   }
 
   if (error) {
-    return (
-      <div className="rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-        {error}
-      </div>
-    );
+    return <ErrorBanner message={error} />;
   }
   if (!order) {
-    return <p className="text-ink-muted">Loading...</p>;
+    return <SkeletonDetailPage />;
   }
 
   const productIdOf = (item: OrderView["items"][number]) =>
@@ -95,20 +85,18 @@ export function OrderDetail() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Order {order._id.slice(-8)}</h2>
-        {order.status === "pending" && (
-          <Link to={`/orders/${id}/edit`} className={buttonClasses("outline", "sm")}>
-            <Pencil className="size-3.5" /> Edit Items
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title={`Order ${order._id.slice(-8)}`}
+        actions={
+          order.status === "pending" && (
+            <Link to={`/orders/${id}/edit`} className={buttonClasses("outline", "sm")}>
+              <Pencil className="size-3.5" /> Edit Items
+            </Link>
+          )
+        }
+      />
 
-      {actionError && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {actionError}
-        </div>
-      )}
+      <ErrorBanner message={actionError} className="mb-4" />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>

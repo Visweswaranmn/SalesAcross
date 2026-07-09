@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { isAxiosError } from "axios";
+import { motion } from "framer-motion";
 import { CheckCircle2, LineChart, Sparkles, Users2, Zap } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { Input } from "../components/ui/Input";
 import { Button } from "../components/ui/Button";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { extractErrorMessage } from "../utils/apiError";
 
 const FEATURES = [
   { icon: Zap, text: "Get set up in under a minute — no approval needed" },
@@ -21,6 +22,8 @@ export function Register() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const [confirmError, setConfirmError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (user) {
@@ -36,27 +39,26 @@ export function Register() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    setNameError(null);
+    setConfirmError(null);
 
+    let hasFieldError = false;
     if (name.trim().length < 2) {
-      setError("Name must be at least 2 characters");
-      return;
-    }
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters");
-      return;
+      setNameError("Name must be at least 2 characters");
+      hasFieldError = true;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
-      return;
+      setConfirmError("Passwords do not match");
+      hasFieldError = true;
     }
+    if (hasFieldError) return;
 
     setIsSubmitting(true);
     try {
       await register(name.trim(), email.trim(), password);
       navigate("/", { replace: true });
     } catch (err) {
-      const message = isAxiosError(err) && err.response?.data?.error ? err.response.data.error : "Registration failed";
-      setError(message);
+      setError(extractErrorMessage(err, "Registration failed"));
     } finally {
       setIsSubmitting(false);
     }
@@ -123,20 +125,19 @@ export function Register() {
           <p className="mt-1 text-sm text-ink-muted">Free, instant access — no demo accounts needed</p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <AnimatePresence>
-              {error && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="overflow-hidden rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500"
-                >
-                  {error}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <ErrorBanner message={error} animated />
 
-            <Input label="Full name" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              label="Full name"
+              required
+              autoComplete="name"
+              value={name}
+              error={nameError ?? undefined}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (nameError) setNameError(null);
+              }}
+            />
             <Input label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
 
             <div>
@@ -168,7 +169,11 @@ export function Register() {
               minLength={8}
               autoComplete="new-password"
               value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              error={confirmError ?? undefined}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                if (confirmError) setConfirmError(null);
+              }}
             />
 
             <Button type="submit" isLoading={isSubmitting} className="w-full" size="lg">

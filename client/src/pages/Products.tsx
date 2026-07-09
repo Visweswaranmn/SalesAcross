@@ -7,9 +7,11 @@ import { Pagination } from "../components/Pagination";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { EmptyState } from "../components/ui/EmptyState";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { SkeletonTableRows } from "../components/ui/Skeleton";
 import { buttonClasses } from "../components/ui/Button";
 import { FilterBar } from "../components/ui/FilterBar";
+import { PageHeader } from "../components/ui/PageHeader";
 import { SearchInput } from "../components/ui/SearchInput";
 import { formatCurrency } from "../utils/format";
 import type { Product, PaginatedResponse } from "../types";
@@ -51,24 +53,26 @@ export function Products() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Products</h2>
-        <div className="flex gap-2">
-          <Link to="/products/performance" className={buttonClasses("outline", "md")}>
-            <BarChart2 className="size-4" /> Performance
-          </Link>
-          {canManage && (
-            <Link to="/products/catalog" className={buttonClasses("outline", "md")}>
-              <Tags className="size-4" /> Categories & Brands
+      <PageHeader
+        title="Products"
+        actions={
+          <>
+            <Link to="/products/performance" className={buttonClasses("outline", "md")}>
+              <BarChart2 className="size-4" /> Performance
             </Link>
-          )}
-          {canManage && (
-            <Link to="/products/new" className={buttonClasses("primary", "md")}>
-              <PackagePlus className="size-4" /> Add Product
-            </Link>
-          )}
-        </div>
-      </div>
+            {canManage && (
+              <Link to="/products/catalog" className={buttonClasses("outline", "md")}>
+                <Tags className="size-4" /> Categories & Brands
+              </Link>
+            )}
+            {canManage && (
+              <Link to="/products/new" className={buttonClasses("primary", "md")}>
+                <PackagePlus className="size-4" /> Add Product
+              </Link>
+            )}
+          </>
+        }
+      />
 
       <FilterBar
         hasActiveFilters={!!search || lowStockOnly}
@@ -100,11 +104,7 @@ export function Products() {
         </label>
       </FilterBar>
 
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
 
       {(data || isLoading) && (
         <Card>

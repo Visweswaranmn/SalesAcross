@@ -4,6 +4,9 @@ import api from "../api/api";
 import { OrderItemsEditor, type OrderLineDraft } from "../components/OrderItemsEditor";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { SkeletonForm } from "../components/ui/Skeleton";
+import { extractErrorMessage } from "../utils/apiError";
 import type { OrderView } from "../types";
 
 export function OrderEditItems() {
@@ -28,7 +31,7 @@ export function OrderEditItems() {
         );
         setLoaded(true);
       })
-      .catch(() => setError("Failed to load order"));
+      .catch((err) => setError(extractErrorMessage(err, "Failed to load order")));
   }, [id]);
 
   async function handleSubmit() {
@@ -42,33 +45,30 @@ export function OrderEditItems() {
       await api.put(`/orders/${id}/items`, { items: lines });
       navigate(`/orders/${id}`);
     } catch (err) {
-      const message =
-        err && typeof err === "object" && "response" in err
-          ? // @ts-expect-error - narrow axios error shape at runtime
-            (err.response?.data?.error ?? "Failed to update order")
-          : "Failed to update order";
-      setError(message);
+      setError(extractErrorMessage(err, "Failed to update order"));
     } finally {
       setIsSubmitting(false);
     }
   }
 
+  if (error && !loaded) {
+    return <ErrorBanner message={error} />;
+  }
+
+  if (!loaded) {
+    return <SkeletonForm />;
+  }
+
   return (
     <div>
       <h2 className="mb-5 text-lg font-bold text-ink">Edit Order Items</h2>
-      {error && (
-        <div className="mb-4 rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500">
-          {error}
-        </div>
-      )}
-      {loaded && (
-        <Card>
-          <OrderItemsEditor lines={lines} onChange={setLines} />
-          <Button onClick={handleSubmit} isLoading={isSubmitting} className="mt-6">
-            {isSubmitting ? "Saving..." : "Save Changes"}
-          </Button>
-        </Card>
-      )}
+      <ErrorBanner message={error} className="mb-4" />
+      <Card>
+        <OrderItemsEditor lines={lines} onChange={setLines} />
+        <Button onClick={handleSubmit} isLoading={isSubmitting} className="mt-6">
+          {isSubmitting ? "Saving..." : "Save Changes"}
+        </Button>
+      </Card>
     </div>
   );
 }

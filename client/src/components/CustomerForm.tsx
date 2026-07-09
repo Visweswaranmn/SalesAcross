@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { REGIONS, type Region } from "../types";
+import { extractErrorMessage } from "../utils/apiError";
 import { Card } from "./ui/Card";
 import { Input } from "./ui/Input";
 import { Select } from "./ui/Select";
 import { Button } from "./ui/Button";
+import { ErrorBanner } from "./ui/ErrorBanner";
 
 export interface CustomerFormValues {
   name: string;
@@ -34,12 +35,7 @@ export function CustomerForm({ initialValues, submitLabel, onSubmit }: CustomerF
     try {
       await onSubmit({ name: name.trim(), email: email.trim(), phone: phone.trim(), region });
     } catch (err) {
-      const message =
-        err && typeof err === "object" && "response" in err
-          ? // @ts-expect-error - narrow axios error shape at runtime
-            (err.response?.data?.error ?? "Something went wrong")
-          : "Something went wrong";
-      setError(message);
+      setError(extractErrorMessage(err, "Something went wrong"));
     } finally {
       setIsSubmitting(false);
     }
@@ -48,18 +44,7 @@ export function CustomerForm({ initialValues, submitLabel, onSubmit }: CustomerF
   return (
     <Card className="max-w-md">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500"
-            >
-              {error}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <ErrorBanner message={error} animated />
 
         <Input label="Name" required value={name} onChange={(e) => setName(e.target.value)} />
         <Input label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

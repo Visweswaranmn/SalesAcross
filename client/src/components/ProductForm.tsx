@@ -1,11 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import api from "../api/api";
 import type { Category, Brand } from "../types";
+import { extractErrorMessage } from "../utils/apiError";
 import { Card } from "./ui/Card";
 import { Input } from "./ui/Input";
 import { Select } from "./ui/Select";
 import { Button } from "./ui/Button";
+import { ErrorBanner } from "./ui/ErrorBanner";
 
 export interface ProductFormValues {
   name: string;
@@ -40,14 +41,14 @@ export function ProductForm({ initialValues, submitLabel, onSubmit }: ProductFor
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    Promise.all([api.get<{ items: Category[] }>("/categories"), api.get<{ items: Brand[] }>("/brands")]).then(
-      ([catRes, brandRes]) => {
+    Promise.all([api.get<{ items: Category[] }>("/categories"), api.get<{ items: Brand[] }>("/brands")])
+      .then(([catRes, brandRes]) => {
         setCategories(catRes.data.items);
         setBrands(brandRes.data.items);
         if (!categoryId && catRes.data.items.length > 0) setCategoryId(catRes.data.items[0]._id);
         if (!brandId && brandRes.data.items.length > 0) setBrandId(brandRes.data.items[0]._id);
-      }
-    );
+      })
+      .catch((err) => setError(extractErrorMessage(err, "Failed to load categories and brands")));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -58,12 +59,7 @@ export function ProductForm({ initialValues, submitLabel, onSubmit }: ProductFor
     try {
       await onSubmit({ name: name.trim(), sku: sku.trim(), categoryId, brandId, costPrice, sellPrice, stockQuantity, reorderThreshold });
     } catch (err) {
-      const message =
-        err && typeof err === "object" && "response" in err
-          ? // @ts-expect-error - narrow axios error shape at runtime
-            (err.response?.data?.error ?? "Something went wrong")
-          : "Something went wrong";
-      setError(message);
+      setError(extractErrorMessage(err, "Something went wrong"));
     } finally {
       setIsSubmitting(false);
     }
@@ -72,18 +68,7 @@ export function ProductForm({ initialValues, submitLabel, onSubmit }: ProductFor
   return (
     <Card className="max-w-md">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              className="overflow-hidden rounded-xl bg-danger-50 px-3 py-2.5 text-sm font-medium text-danger-700 dark:bg-danger-500/10 dark:text-danger-500"
-            >
-              {error}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <ErrorBanner message={error} animated />
 
         <Input label="Name" required value={name} onChange={(e) => setName(e.target.value)} />
         <Input label="SKU" required value={sku} onChange={(e) => setSku(e.target.value)} />

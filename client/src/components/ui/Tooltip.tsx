@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { cloneElement, isValidElement, useId, useState, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 interface TooltipProps {
@@ -16,6 +16,11 @@ const SIDE_CLASSES: Record<NonNullable<TooltipProps["side"]>, string> = {
 
 export function Tooltip({ content, children, side = "top", className = "" }: TooltipProps) {
   const [show, setShow] = useState(false);
+  const tooltipId = useId();
+
+  const trigger = isValidElement(children)
+    ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, { "aria-describedby": tooltipId })
+    : children;
 
   return (
     <span
@@ -25,10 +30,11 @@ export function Tooltip({ content, children, side = "top", className = "" }: Too
       onFocus={() => setShow(true)}
       onBlur={() => setShow(false)}
     >
-      {children}
+      {trigger}
       <AnimatePresence>
         {show && (
           <motion.span
+            id={tooltipId}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}

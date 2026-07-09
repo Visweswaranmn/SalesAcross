@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LineChart,
   LogOut,
+  Menu,
   Moon,
   Package,
   RotateCcw,
@@ -40,6 +41,7 @@ export function AppLayout() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
   const initials = (user?.name ?? "?")
@@ -49,12 +51,22 @@ export function AppLayout() {
     .join("")
     .toUpperCase();
 
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [location.pathname]);
+
   return (
     <div className="flex min-h-screen bg-bg">
+      {mobileOpen && (
+        <div className="fixed inset-0 z-30 bg-slate-950/50 lg:hidden" onClick={() => setMobileOpen(false)} />
+      )}
+
       <motion.aside
         animate={{ width: collapsed ? 80 : 248 }}
         transition={{ duration: 0.2, ease: "easeInOut" }}
-        className="sticky top-0 flex h-screen shrink-0 flex-col border-r border-border bg-surface"
+        className={`${
+          mobileOpen ? "flex" : "hidden"
+        } fixed inset-y-0 left-0 z-40 h-screen shrink-0 flex-col border-r border-border bg-surface lg:sticky lg:top-0 lg:flex`}
       >
         <div className={`flex items-center gap-2.5 px-5 py-5 ${collapsed ? "justify-center px-0" : ""}`}>
           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-secondary-600 text-white">
@@ -113,24 +125,29 @@ export function AppLayout() {
         </nav>
 
         <div className="border-t border-border p-3">
-          {collapsed ? (
-            <Tooltip content="Expand sidebar" side="right" className="mb-2 w-full">
+          <div className="hidden lg:block">
+            {collapsed ? (
+              <Tooltip content="Expand sidebar" side="right" className="mb-2 w-full">
+                <button
+                  type="button"
+                  onClick={() => setCollapsed((c) => !c)}
+                  aria-label="Expand sidebar"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-muted hover:bg-surface-hover hover:text-ink"
+                >
+                  <ChevronsRight className="size-[18px]" />
+                </button>
+              </Tooltip>
+            ) : (
               <button
+                type="button"
                 onClick={() => setCollapsed((c) => !c)}
-                className="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-muted hover:bg-surface-hover hover:text-ink"
+                className="mb-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-muted hover:bg-surface-hover hover:text-ink"
               >
-                <ChevronsRight className="size-[18px]" />
+                <ChevronsLeft className="size-[18px]" />
+                Collapse
               </button>
-            </Tooltip>
-          ) : (
-            <button
-              onClick={() => setCollapsed((c) => !c)}
-              className="mb-2 flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-ink-muted hover:bg-surface-hover hover:text-ink"
-            >
-              <ChevronsLeft className="size-[18px]" />
-              Collapse
-            </button>
-          )}
+            )}
+          </div>
 
           <Dropdown
             direction="up"
@@ -163,21 +180,36 @@ export function AppLayout() {
         </div>
       </motion.aside>
 
-      <div className="flex flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-end gap-2 border-b border-border bg-surface/80 px-6 py-3 backdrop-blur">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-border bg-surface/80 px-4 py-3 backdrop-blur sm:px-6 lg:justify-end">
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="rounded-xl p-2 text-ink-muted hover:bg-surface-hover hover:text-ink lg:hidden"
+          >
+            <Menu className="size-[18px]" />
+          </button>
+          <div className="flex items-center gap-2">
           <Tooltip content={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} side="bottom">
-            <button onClick={toggleTheme} className="rounded-xl p-2 text-ink-muted hover:bg-surface-hover hover:text-ink">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              className="rounded-xl p-2 text-ink-muted hover:bg-surface-hover hover:text-ink"
+            >
               {theme === "dark" ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
             </button>
           </Tooltip>
           <NotificationBell />
+          </div>
         </header>
         <motion.main
           key={location.pathname}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.2 }}
-          className="flex-1 p-6"
+          className="min-w-0 flex-1 p-4 sm:p-6"
         >
           <Outlet />
         </motion.main>
