@@ -13,10 +13,14 @@ import {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function refreshCookieOptions() {
+  const isProduction = process.env.NODE_ENV === "production";
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
+    secure: isProduction,
+    // Client and server are on different origins in production, so the
+    // refresh cookie must be SameSite=None (requires Secure) to be sent
+    // cross-site; local dev keeps Lax since both run on http://localhost.
+    sameSite: (isProduction ? "none" : "lax") as "none" | "lax",
     maxAge: refreshCookieMaxAgeMs(),
     path: "/api/auth",
   };
