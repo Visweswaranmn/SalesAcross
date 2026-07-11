@@ -18,12 +18,11 @@ interface ButtonProps extends NativeButtonProps {
 }
 
 const variantClasses: Record<Variant, string> = {
-  primary:
-    "bg-gradient-to-br from-primary-600 to-secondary-600 text-white shadow-soft hover:shadow-glow hover:brightness-105",
+  primary: "bg-primary-600 text-white shadow-soft hover:bg-primary-700",
   secondary: "bg-primary-50 text-primary-700 hover:bg-primary-100 dark:bg-primary-900/40 dark:text-primary-300 dark:hover:bg-primary-900/60",
   outline: "border border-border bg-surface text-ink hover:bg-surface-hover",
   ghost: "text-ink-muted hover:bg-surface-hover hover:text-ink",
-  danger: "bg-gradient-to-br from-danger-600 to-danger-500 text-white shadow-soft hover:brightness-105",
+  danger: "bg-danger-600 text-white shadow-soft hover:bg-danger-700",
 };
 
 const sizeClasses: Record<Size, string> = {
@@ -42,9 +41,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <motion.button
         ref={ref}
-        whileHover={{ y: disabled || isLoading ? 0 : -1, scale: disabled || isLoading ? 1 : 1.01 }}
-        whileTap={{ scale: disabled || isLoading ? 1 : 0.97 }}
-        transition={{ duration: 0.15 }}
+        whileTap={{ scale: disabled || isLoading ? 1 : 0.98 }}
+        transition={{ duration: 0.1 }}
         disabled={disabled || isLoading}
         className={`inline-flex items-center justify-center rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
         {...rest}

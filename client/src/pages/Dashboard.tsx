@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { DollarSign, PackageSearch, ShoppingBag, TrendingUp, Users } from "lucide-react";
 import api from "../api/api";
 import { DateRangeSelector } from "../components/DateRangeSelector";
 import { KpiCard } from "../components/KpiCard";
 import { EmptyState } from "../components/ui/EmptyState";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { PageHeader } from "../components/ui/PageHeader";
 import { SkeletonCard, SkeletonTableRows } from "../components/ui/Skeleton";
 import { useAuth } from "../context/AuthContext";
 import { extractErrorMessage } from "../utils/apiError";
@@ -52,20 +52,11 @@ export function Dashboard() {
 
   return (
     <div>
-      <motion.div
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className="mb-6 overflow-hidden rounded-card bg-gradient-to-br from-primary-700 via-primary-600 to-secondary-600 p-6 text-white shadow-card"
-      >
-        <h1 className="text-xl font-bold">Welcome back{firstName ? `, ${firstName}` : ""}</h1>
-        <p className="mt-1 text-sm text-white/80">Here&apos;s how your business is performing.</p>
-      </motion.div>
-
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-ink">Overview</h2>
-        <DateRangeSelector preset={preset} range={range} onChange={handleRangeChange} />
-      </div>
+      <PageHeader
+        title={`Welcome back${firstName ? `, ${firstName}` : ""}`}
+        description="Here's how your business is performing."
+        actions={<DateRangeSelector preset={preset} range={range} onChange={handleRangeChange} />}
+      />
 
       <ErrorBanner message={error} className="mb-4" />
 

@@ -69,7 +69,7 @@ export function AppLayout() {
         } fixed inset-y-0 left-0 z-40 h-screen shrink-0 flex-col border-r border-border bg-surface lg:sticky lg:top-0 lg:flex`}
       >
         <div className={`flex items-center gap-2.5 px-5 py-5 ${collapsed ? "justify-center px-0" : ""}`}>
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary-600 to-secondary-600 text-white">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary-600 text-white">
             <LineChart className="size-5" />
           </div>
           <AnimatePresence>
@@ -159,7 +159,7 @@ export function AppLayout() {
                   collapsed ? "justify-center px-0" : ""
                 }`}
               >
-                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary-500 to-secondary-500 text-xs font-bold text-white">
+                <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
                   {initials}
                 </div>
                 {!collapsed && (

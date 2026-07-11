@@ -66,12 +66,9 @@ export function Register() {
 
   return (
     <div className="flex min-h-screen bg-bg">
-      <div className="relative hidden w-1/2 overflow-hidden bg-gradient-to-br from-secondary-700 via-primary-600 to-primary-700 lg:flex lg:flex-col lg:justify-between lg:p-12">
-        <div className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-white/10 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 left-0 size-[28rem] rounded-full bg-accent-400/20 blur-3xl" />
-
+      <div className="relative hidden w-1/2 overflow-hidden bg-secondary-900 lg:flex lg:flex-col lg:justify-between lg:p-12">
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }} className="relative flex items-center gap-2.5 text-white">
-          <div className="flex size-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
+          <div className="flex size-9 items-center justify-center rounded-xl bg-white/10">
             <LineChart className="size-5" />
           </div>
           <span className="text-lg font-bold">SalesAcross</span>
@@ -95,7 +92,7 @@ export function Register() {
                 transition={{ duration: 0.4, delay: 0.2 + i * 0.1 }}
                 className="flex items-center gap-3 text-sm text-white/90"
               >
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/15">
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/10">
                   <f.icon className="size-4" />
                 </span>
                 {f.text}
@@ -112,7 +109,7 @@ export function Register() {
           initial={{ opacity: 0, y: 12, scale: 0.98 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.35, ease: "easeOut" }}
-          className="w-full max-w-sm rounded-card border border-border bg-surface/90 p-8 shadow-card backdrop-blur-xl"
+          className="w-full max-w-sm rounded-card border border-border bg-surface p-8 shadow-card"
         >
           <div className="mb-2 flex items-center gap-2 lg:hidden">
             <div className="flex size-8 items-center justify-center rounded-lg bg-primary-600 text-white">
