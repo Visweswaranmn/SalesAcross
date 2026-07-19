@@ -14,8 +14,13 @@ const FEATURES = [
   { icon: Sparkles, text: "Invite your team and assign roles afterward" },
 ];
 
+// Read-only-in-spirit admin account kept live for recruiters/reviewers to explore
+// the app without needing to register or ask for credentials.
+const DEMO_EMAIL = "admin@gmail.com";
+const DEMO_PASSWORD = "12345678";
+
 export function Register() {
-  const { user, register } = useAuth();
+  const { user, register, login } = useAuth();
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,6 +30,7 @@ export function Register() {
   const [nameError, setNameError] = useState<string | null>(null);
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -61,6 +67,19 @@ export function Register() {
       setError(extractErrorMessage(err, "Registration failed"));
     } finally {
       setIsSubmitting(false);
+    }
+  }
+
+  async function handleDemoLogin() {
+    setError(null);
+    setIsDemoLoading(true);
+    try {
+      await login(DEMO_EMAIL, DEMO_PASSWORD);
+      navigate("/", { replace: true });
+    } catch (err) {
+      setError(extractErrorMessage(err, "Demo login failed"));
+    } finally {
+      setIsDemoLoading(false);
     }
   }
 
@@ -173,10 +192,30 @@ export function Register() {
               }}
             />
 
-            <Button type="submit" isLoading={isSubmitting} className="w-full" size="lg">
+            <Button type="submit" isLoading={isSubmitting} disabled={isDemoLoading} className="w-full" size="lg">
               {isSubmitting ? "Creating account..." : "Create account"}
             </Button>
           </form>
+
+          <div className="mt-4 flex items-center gap-3 text-xs text-ink-subtle">
+            <div className="h-px flex-1 bg-border" />
+            or
+            <div className="h-px flex-1 bg-border" />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            isLoading={isDemoLoading}
+            disabled={isSubmitting}
+            onClick={handleDemoLogin}
+            className="mt-4 w-full"
+            size="lg"
+            icon={<Sparkles className="size-4" />}
+          >
+            {isDemoLoading ? "Signing in..." : "Demo Login"}
+          </Button>
+          <p className="mt-2 text-center text-xs text-ink-subtle">Recruiter or reviewer? Skip the form — this signs you in as an admin.</p>
 
           <p className="mt-6 text-center text-sm text-ink-muted">
             Already have an account?{" "}
